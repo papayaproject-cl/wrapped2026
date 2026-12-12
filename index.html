@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Tu Wrapped 2026 · Papaya Project</title>
+<title>Tu Papaya Recap 2026</title>
 <link rel="icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -35,12 +35,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #B672B5;outline-offset:2p
 </style>
 </head>
 <body>
-<div class="msg" id="msg"><img src="logo.png" alt="Papaya Project" width="96" height="96" style="mix-blend-mode:multiply"><h1 id="mt">Abriendo tu Wrapped…</h1><p id="mp"></p></div>
+<div class="msg" id="msg"><img src="logo.png" alt="Papaya Project" width="96" height="96" style="mix-blend-mode:multiply"><h1 id="mt">Abriendo tu Papaya Recap…</h1><p id="mp"></p></div>
 <script>
 {
 const IG='@papayaproject_cl #PintaTuMundo';
 const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
-function fail(){document.getElementById('mt').textContent='No pudimos abrir este Wrapped';
+function fail(){document.getElementById('mt').textContent='No pudimos abrir este Recap';
 document.getElementById('mp').innerHTML='Revisa que hayas abierto el link completo desde el correo.<br><a href="https://papaya-project.com">Ir a papaya-project.com</a>'}
 async function load(){
   const h=location.hash.slice(1),[id,k]=h.split('.');
@@ -56,7 +56,7 @@ async function load(){
 function copyTxt(t){let p;try{p=navigator.clipboard.writeText(t)}catch(_){p=Promise.reject()}
   return p.then(()=>true).catch(()=>{try{const x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}})}
 function render(D){
-  document.title=D.name+', tu Wrapped 2026 · Papaya Project';
+  document.title=D.name+', tu Papaya Recap 2026';
   document.body.innerHTML='<div class="stage"><div class="track" id="tr">'+D.slides+'</div>'+
   '<div class="pn" id="pn" hidden><div class="pb"><h3>Tu imagen está lista</h3><ol><li>Mantén presionada la imagen y elige «Guardar».</li><li>Abre Instagram, crea una historia y elígela.</li><li>Pega el texto: <b>@papayaproject_cl #PintaTuMundo</b> (ya está copiado).</li></ol><button id="cpH">Copiar @papayaproject_cl</button><button id="clP" class="sec">Cerrar</button></div></div>'+
   '<button class="tap l" id="tl" aria-label="Pantalla anterior"></button><button class="tap r" id="tr2" aria-label="Pantalla siguiente"></button></div>';
@@ -72,7 +72,7 @@ function render(D){
     const a=e.target.closest('a[data-go]');if(a){e.preventDefault();go(sl.findIndex(s=>s.id==='sl-'+a.dataset.go));return}
     const c=e.target.closest('.cp');if(c){const l=c.querySelector('.cpl'),ok=await copyTxt(c.dataset.code);l.textContent=ok?'¡Copiado! Pégalo al pagar':'Mantén presionado el código para copiarlo';setTimeout(()=>l.textContent='Toca para copiar el código',2500);return}
     const s=e.target.closest('.sh');if(s){const cp=copyTxt(IG);let shared=false;
-      try{const bl=await (await fetch(D.story)).blob(),f=new File([bl],'mi-wrapped-2026.jpg',{type:'image/jpeg'});
+      try{const bl=await (await fetch(D.story)).blob(),f=new File([bl],'mi-papaya-recap-2026.jpg',{type:'image/jpeg'});
         if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});shared=true}}catch(err){if(err&&err.name==='AbortError')shared=true}
       const ok=await cp;if(shared)toast(ok?'Pega @papayaproject_cl en tu historia':'Escribe @papayaproject_cl en tu historia');else pn.hidden=false}
   });
