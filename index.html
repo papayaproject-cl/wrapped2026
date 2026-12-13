@@ -42,16 +42,21 @@ const IG='@papayaproject_cl #PintaTuMundo';
 const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 function fail(){document.getElementById('mt').textContent='No pudimos abrir este Recap';
 document.getElementById('mp').innerHTML='Revisa que hayas abierto el link completo desde el correo.<br><a href="https://papaya-project.com">Ir a papaya-project.com</a>'}
+const sha=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+const hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function load(){
-  const h=location.hash.slice(1)||new URLSearchParams(location.search).get('r')||'',[id,k]=h.split('.');
-  if(!id||!k||!/^[\w-]+$/.test(id))return fail();
   try{
+    const q=new URLSearchParams(location.search);let id,kb;
+    const e=(q.get('e')||'').trim().toLowerCase().replace(/ /g,'+');
+    if(e&&e.includes('@')){id=hex(await sha('PR26|id|'+e)).slice(0,24);kb=(await sha('PR26|k|'+e)).slice(0,16)}
+    else{const h=location.hash.slice(1)||q.get('r')||'',[a,k]=h.split('.');if(!a||!k||!/^[\w-]+$/.test(a))return fail();id=a;kb=b64(k)}
     const r=await fetch('d/'+id+'.bin',{cache:'no-store'});if(!r.ok)return fail();
     const buf=new Uint8Array(await r.arrayBuffer());
-    const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
+    const key=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+    if(e)try{history.replaceState(null,'',location.pathname)}catch(_){}
     render(JSON.parse(new TextDecoder().decode(pt)));
-  }catch(e){fail()}
+  }catch(err){fail()}
 }
 function copyTxt(t){let p;try{p=navigator.clipboard.writeText(t)}catch(_){p=Promise.reject()}
   return p.then(()=>true).catch(()=>{try{const x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}})}
