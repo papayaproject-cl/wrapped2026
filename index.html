@@ -43,7 +43,7 @@ const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';re
 function fail(){document.getElementById('mt').textContent='No pudimos abrir este Recap';
 document.getElementById('mp').innerHTML='Revisa que hayas abierto el link completo desde el correo.<br><a href="https://papaya-project.com">Ir a papaya-project.com</a>'}
 async function load(){
-  const h=location.hash.slice(1),[id,k]=h.split('.');
+  const h=location.hash.slice(1)||new URLSearchParams(location.search).get('r')||'',[id,k]=h.split('.');
   if(!id||!k||!/^[\w-]+$/.test(id))return fail();
   try{
     const r=await fetch('d/'+id+'.bin',{cache:'no-store'});if(!r.ok)return fail();
