@@ -62,7 +62,16 @@ function copyTxt(t){let p;try{p=navigator.clipboard.writeText(t)}catch(_){p=Prom
   return p.then(()=>true).catch(()=>{try{const x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}})}
 function render(D){
   document.title=D.name+', tu Papaya Recap 2026';
-  document.body.innerHTML='<div class="stage"><div class="track" id="tr">'+D.slides+'</div>'+
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const bars='<div style="display:flex;gap:4px">'+'<div style="flex:1;height:4px;border-radius:2px;background:#E9FF4F"></div>'.repeat(8)+'</div>';
+  const VID='<section class="sl" id="sl-Video"><div class="ph"><div style="width:390px;height:844px;box-sizing:border-box;padding:20px 24px 28px;background:#000;color:#fff;font-family:Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden">'+bars+
+   '<div style="margin-top:16px;font-size:22px;font-weight:900;line-height:1.1;color:#D8D6FF">Un mensaje de Andrea para ti</div>'+
+   '<div style="position:relative;margin:14px auto 0;width:342px;height:608px;border-radius:20px;overflow:hidden;background:#111">'+
+   '<video id="vd" src="andrea.mp4" poster="andrea.jpg" playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block"></video>'+
+   '<div style="position:absolute;left:12px;top:12px;max-width:300px;background:#E9FF4F;color:#000;font-weight:900;font-size:16px;line-height:1.2;padding:8px 14px;border-radius:18px">Para '+esc(D.name)+' 💜</div>'+
+   '<button class="pl" aria-label="Reproducir el video" style="position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:42px;border:0;background:rgba(0,0,0,.55);cursor:pointer;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="#E9FF4F"><path d="M8 5v14l11-7z"/></svg></button></div>'+
+   '<a href="https://papaya-project.com" style="margin-top:auto;display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:#E9FF4F;color:#000;font-size:17px;font-weight:800;text-decoration:none">Ir a papaya-project.com</a></div></div></section>';
+  document.body.innerHTML='<div class="stage"><div class="track" id="tr">'+D.slides+VID+'</div>'+
   '<div class="pn" id="pn" hidden><div class="pb"><h3>Tu imagen está lista</h3><ol><li>Mantén presionada la imagen y elige «Guardar».</li><li>Abre Instagram, crea una historia y elígela.</li><li>Pega el texto: <b>@papayaproject_cl #PintaTuMundo</b> (ya está copiado).</li></ol><button id="cpH">Copiar @papayaproject_cl</button><button id="clP" class="sec">Cerrar</button></div></div>'+
   '<button class="tap l" id="tl" aria-label="Pantalla anterior"></button><button class="tap r" id="tr2" aria-label="Pantalla siguiente"></button></div>';
   document.querySelectorAll('img[src="STORY"]').forEach(i=>i.src=D.story);
@@ -70,10 +79,15 @@ function render(D){
   const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;st.appendChild(d);setTimeout(()=>d.remove(),2600)};
   function fit(){const s=tr.clientWidth/390;sl.forEach(x=>x.firstElementChild.style.transform='scale('+s+')');tr.scrollTo({left:cur*tr.clientWidth})}
   function go(i){cur=Math.max(0,Math.min(sl.length-1,i));tr.scrollTo({left:cur*tr.clientWidth,behavior:'smooth'})}
-  let t;tr.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{cur=Math.round(tr.scrollLeft/tr.clientWidth)},80)});
+  const vd=document.getElementById('vd'),pl=st.querySelector('.pl'),vi=sl.findIndex(x=>x.id==='sl-Video');
+  const sync=()=>{pl.style.display=vd.paused?'flex':'none'};
+  vd.addEventListener('play',sync);vd.addEventListener('pause',sync);vd.addEventListener('ended',()=>{vd.currentTime=0;sync()});
+  const onSlide=()=>{if(cur===vi){const p=vd.play();if(p)p.catch(sync)}else if(!vd.paused)vd.pause()};
+  let t;tr.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{cur=Math.round(tr.scrollLeft/tr.clientWidth);onSlide()},80)});
   document.getElementById('tl').onclick=()=>go(cur-1);document.getElementById('tr2').onclick=()=>go(cur+1);
   addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);if(e.key==='Escape')pn.hidden=true});
   tr.addEventListener('click',async e=>{
+    if(e.target.closest('.pl')||e.target===vd){if(vd.paused){const p=vd.play();if(p)p.catch(sync)}else vd.pause();return}
     const a=e.target.closest('a[data-go]');if(a){e.preventDefault();go(sl.findIndex(s=>s.id==='sl-'+a.dataset.go));return}
     const c=e.target.closest('.cp');if(c){const l=c.querySelector('.cpl'),ok=await copyTxt(c.dataset.code);l.textContent=ok?'¡Copiado! Pégalo al pagar':'Mantén presionado el código para copiarlo';setTimeout(()=>l.textContent='Toca para copiar el código',2500);return}
     const s=e.target.closest('.sh');if(s){const cp=copyTxt(IG);let shared=false;
